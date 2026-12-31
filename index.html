@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sorry portrait</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0c0506; } body { --ink: #ffe2e0; --back: #2a0d18; }
+  #stage { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+  #ask { position: fixed; inset: 0; z-index: 7; pointer-events: none; opacity: 0; transition: opacity .8s; } #ask.on { opacity: 1; }
+  #ask button { position: absolute; left: 50%; top: 84%; font: 27px/1 Pen, cursive; padding: 10px 22px 12px; border-radius: 8px; border: 0; cursor: pointer; transition: left .28s cubic-bezier(.2,.9,.3,1.3), top .28s cubic-bezier(.2,.9,.3,1.3); } #ask.on button { pointer-events: auto; }
+  #yes { background: #ffdfd8; color: #7a1626; transform: translate(-108%, -50%); } #no { background: #3a1418; color: #ffdfd8; transform: translate(12%, -50%); } body.asking .k-bar { display: none; }
+</style>
+</head>
+<body>
+<canvas id="stage" aria-label="A picture of a sad puppy made of the word sorry. Move over it to bring back the colour."></canvas>
+<script type="module">
+// "Sorry" in 12 languages, holding a very sorry puppy. Touch it and the colour comes back.
+// Then it asks to be forgiven. The "not yet" button is a little shy. Use your own photo if you like.
+// Made with code by @aliparas122. Based on "Sorry portrait" by @arpita_techai.
+import { portrait } from './kit/portrait.js';
+import { chime, thump, line, wake, filming } from './kit/kit.js';
+const WORDS = ['I\'m sorry', 'مجھے معاف کر دو', 'मुझे माफ़ कर दो', 'Sorry yaar', 'Lo siento', 'Je suis désolé', 'ごめんね', '미안해', 'Прости меня', 'Mi dispiace', 'Es tut mir leid', 'Özür dilerim'];
+const NOT_YET = ['Fair enough.', 'I also have biscuits.', 'He has not eaten since Tuesday.', 'Okay, since lunch.', 'I can do this all day.'];
+
+function puppy() {
+  const k = document.createElement('canvas'); k.width = 640; k.height = 760; const x = k.getContext('2d'), blur = (n, f) => { x.save(); x.filter = `blur(${n}px)`; f(); x.restore(); };
+  let g = x.createRadialGradient(320, 300, 40, 320, 380, 520); g.addColorStop(0, '#b34a4a'); g.addColorStop(.55, '#5c1c28'); g.addColorStop(1, '#19070c'); x.fillStyle = g; x.fillRect(0, 0, 640, 760);
+  const S = (d, c, w) => { const p = new Path2D(d); if (w) { x.strokeStyle = c; x.lineWidth = w; x.lineCap = 'round'; x.stroke(p); } else { x.fillStyle = c; x.fill(p); } }, E = (a, b, r, s, c, o = 0) => { x.fillStyle = c; x.beginPath(); x.ellipse(a, b, r, s, o, 0, 7); x.fill(); };
+  g = x.createLinearGradient(160, 500, 480, 760); g.addColorStop(0, '#f2c184'); g.addColorStop(1, '#a8662e'); S('M200 500 C150 600 140 700 136 760 L504 760 C500 700 490 600 440 500Z', g); blur(14, () => E(320, 660, 88, 120, '#fff0d6'));
+  g = x.createRadialGradient(250, 190, 20, 320, 300, 270); g.addColorStop(0, '#ffdba4'); g.addColorStop(.6, '#e6a55c'); g.addColorStop(1, '#a3622c'); S('M320 96 C200 94 134 180 138 310 C140 440 220 540 320 540 C420 540 500 440 502 310 C506 180 440 94 320 96Z', g);
+  g = x.createLinearGradient(90, 0, 200, 0); g.addColorStop(0, '#6a3614'); g.addColorStop(1, '#a5602a'); S('M206 122 C130 110 82 200 78 320 C76 420 104 470 138 462 C178 450 176 330 188 260 C194 210 220 170 206 122Z', g); g = x.createLinearGradient(560, 0, 440, 0); g.addColorStop(0, '#5c2e10'); g.addColorStop(1, '#985624'); S('M434 122 C510 110 558 200 562 320 C564 420 536 470 502 462 C462 450 464 330 452 260 C446 210 420 170 434 122Z', g);
+  blur(7, () => { S('M320 104 C300 200 292 280 262 370 C250 440 290 500 320 502 C350 500 390 440 378 370 C348 280 340 200 320 104Z', '#fff3df'); E(320, 424, 96, 74, '#fff3df'); });
+  for (const s of [-1, 1]) { const ex = 320 + s * 88; blur(9, () => E(ex, 306, 54, 52, 'rgba(120,60,20,.5)')); E(ex, 304, 45, 48, '#1a0c0a'); g = x.createRadialGradient(ex, 326, 4, ex, 310, 44); g.addColorStop(0, '#8a4a24'); g.addColorStop(1, '#1a0c0a'); E(ex, 308, 40, 42, g); E(ex - 14, 286, 14, 16, '#fff'); E(ex + 15, 322, 7, 8, 'rgba(255,255,255,.85)'); E(ex, 340, 24, 7, 'rgba(190,225,255,.75)'); S(`M${ex - s * 46} ${240} Q${ex} ${218} ${ex + s * -1 * -40} ${s > 0 ? 246 : 246}`, 'rgba(120,64,24,0)', 9); S(`M${ex + s * 40} 244 Q${ex + s * 6} 222 ${ex - s * 34} 212`, '#8a4c1e', 12); }
+  g = x.createLinearGradient(0, 372, 0, 422); g.addColorStop(0, '#5a3030'); g.addColorStop(1, '#170808'); S('M272 388 C276 364 364 364 368 388 C368 410 340 428 320 430 C300 428 272 410 272 388Z', g); blur(3, () => E(304, 382, 15, 6, 'rgba(255,255,255,.8)')); S('M320 430 L320 452 M320 452 C300 446 278 460 270 478 M320 452 C340 446 362 460 370 478', '#4a2216', 6);
+  g = x.createRadialGradient(236, 372, 2, 240, 384, 20); g.addColorStop(0, '#fff'); g.addColorStop(1, '#8cc8ff'); S('M238 352 C252 376 256 390 240 398 C222 394 224 376 238 352Z', g);                       // one tear
+  S('M320 590 C250 540 262 496 294 494 Q312 494 320 516 Q328 494 346 494 C378 496 390 540 320 590Z', '#ff3f5e'); x.save(); x.fillStyle = '#fff4e6'; x.font = '700 27px Georgia, serif'; x.textAlign = 'center'; x.fillText('sorry', 320, 541); x.restore();
+  for (const s of [-1, 1]) { E(320 + s * 74, 590, 44, 32, '#f6cf9a', s * -.35); for (const q of [-14, 2, 18]) S(`M${320 + s * 74 + q - 2} 596 v14`, '#a8662e', 3.5); }
+  for (let i = 0; i < 420; i++) { const a = Math.random() * 6.28, r = Math.sqrt(Math.random()) * 170, px = 320 + Math.cos(a) * r, py = 270 + Math.sin(a) * r * 1.15; if (Math.abs(py - 306) < 60 && Math.abs(Math.abs(px - 320) - 88) < 60) continue; if (py > 360 && py < 440 && Math.abs(px - 320) < 60) continue; S(`M${px} ${py} q${Math.cos(a) * 5} 8 ${Math.cos(a) * 9} 15`, `rgba(${Math.random() < .5 ? '255,236,200' : '150,88,36'},.25)`, 2); } return k;
+}
+const ask = document.createElement('div'); ask.id = 'ask'; ask.innerHTML = '<button id="yes">I forgive you</button><button id="no">Not yet</button>'; document.body.append(ask); const no = ask.querySelector('#no'), yes = ask.querySelector('#yes'); let n = 0;
+const reset = () => { ask.classList.remove('on'); document.body.classList.remove('asking'); no.style.left = no.style.top = ''; n = 0; };
+const dodge = () => { chime(6 - n % 5, .5); no.style.left = `${[62, 14, 60, 8, 44][n % 5]}%`; no.style.top = `${[68, 74, 90, 91, 76][n % 5]}%`; line(NOT_YET[n % NOT_YET.length], { size: 30, at: '3%', hold: 2.6 }); n++; };
+const p = await portrait({ phrases: WORDS, art: puppy(), hint: 'Touch him. He would like that.', finish: 'Thank you.\nHe is wagging his tail', heart: '#ff4a62', onPainted: () => { ask.classList.add('on'); document.body.classList.add('asking'); line('Please forgive me', { place: 'end', size: 40, at: '4%', hold: 3 }); },
+  back: (c, w, h) => { const g = c.createRadialGradient(w / 2, h * .4, 0, w / 2, h * .4, h * .8); g.addColorStop(0, '#2a1014'); g.addColorStop(1, '#090304'); c.fillStyle = g; c.fillRect(0, 0, w, h); } });
+no.addEventListener('pointerenter', () => { if (n < 5) dodge(); }); no.onclick = () => { wake(); dodge(); }; yes.onclick = () => { wake(); reset(); thump(.6); p.fly(); };
+const again = p.again; window.site = Object.assign(Object.create(p), { again: () => { reset(); again(); }, dodge, yes: () => yes.click() });
+</script>
+</body>
+</html>
